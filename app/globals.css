@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens.
+ *
+ * Deliberately desaturated: a muted "denim" blue accent rather than a
+ * stock-saturated SaaS blue, on cool neutrals — semantic CSS variables that
+ * swap under `prefers-color-scheme: dark`. `@theme inline` below turns each
+ * one into a Tailwind color (`bg-surface`, `text-muted`, `border-border`,
+ * `bg-accent-soft`, …) so components stay theme-consistent without
+ * sprinkling `dark:` everywhere.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fa;
+  --foreground: #171b21;
+
+  --surface: #ffffff;
+  --surface-muted: #eef0f3;
+  --border: #dfe3e8;
+  --muted: #667085;
+
+  --accent: #2f5d8a;
+  --accent-hover: #24486d;
+  --accent-foreground: #ffffff;
+  --accent-soft: #e7eef5;
+  --accent-soft-foreground: #1f3f5c;
+
+  --success: #2f7a52;
+  --success-soft: #e8f3ec;
+  --success-soft-foreground: #1f5138;
+
+  --warning: #a06a1f;
+  --warning-soft: #f7f0e1;
+  --warning-soft-foreground: #6b4713;
+
+  --danger: #a63a34;
+  --danger-soft: #f8ebea;
+  --danger-soft-foreground: #7a2b26;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #10141b;
+    --foreground: #e7eaef;
+
+    --surface: #171c25;
+    --surface-muted: #1d2330;
+    --border: #2a3140;
+    --muted: #8891a1;
+
+    --accent: #6ea2d1;
+    --accent-hover: #8ab4da;
+    --accent-foreground: #0b1b2a;
+    --accent-soft: #1c2c3d;
+    --accent-soft-foreground: #a9cbe8;
+
+    --success: #5fb987;
+    --success-soft: #16281f;
+    --success-soft-foreground: #8fd6ac;
+
+    --warning: #d1a052;
+    --warning-soft: #2b2314;
+    --warning-soft-foreground: #e8c07f;
+
+    --danger: #d5716a;
+    --danger-soft: #2c1a19;
+    --danger-soft-foreground: #eda49e;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-foreground: var(--accent-soft-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-soft-foreground: var(--success-soft-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-soft-foreground: var(--warning-soft-foreground);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-soft-foreground: var(--danger-soft-foreground);
+
+  --font-sans: var(--font-plex-sans);
+  --font-serif: var(--font-plex-serif);
+  --font-mono: var(--font-plex-mono);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-soft-foreground);
+}
+
+/* Browsers don't give custom-styled <button>s a pointer cursor by default
+   (that's only automatic for <a>) — set it globally instead of adding
+   `cursor-pointer` to every button's className individually. */
+button:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
 }

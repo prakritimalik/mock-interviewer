@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Full-Stack Mock Interview
 
-## Getting Started
+A live mock interview tool for full-stack software engineering roles. A visitor
+optionally pastes a job posting or picks a seniority level, does a free-text
+back-and-forth interview, and gets a structured feedback report at the end.
 
-First, run the development server:
+Scoped to full-stack SWE only for this public demo — if a pasted job posting
+is clearly a different discipline, the app says so rather than attempting to
+grade it. See `.claude/plans/partitioned-leaping-volcano.md` for the full
+design writeup, and `.claude/agents/*.md` for the four LLM-stage prompts
+(question generator, conductor, evaluator, report generator) as
+Claude-Code-invocable dev tools for prototyping — the app itself calls the
+Anthropic API directly from `lib/agents/*.ts`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Setup
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Copy `.env.example` to `.env.local` and fill in:
+   - `ANTHROPIC_API_KEY` — from the [Anthropic Console](https://console.anthropic.com/settings/keys).
+   - `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` — from a free
+     [Upstash Redis](https://console.upstash.com/) database created in REST
+     mode. Used only for rate-limit counters, never for interview content.
+2. Install dependencies and run the dev server:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+3. Open [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+## Deploying (Vercel)
 
-To learn more about Next.js, take a look at the following resources:
+Add the same three environment variables to the Vercel project
+(Production/Preview/Development) before deploying — the API key must never
+be a `NEXT_PUBLIC_*` var, and it isn't: it's only read inside
+`app/api/**/route.ts` and the server-only modules under `lib/agents/` and
+`lib/anthropic-client.ts`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cost / abuse guardrails
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Rate limits (`lib/rate-limit.ts`): 5 interviews / 24h and a 10-req/5min
+  global burst cap on starting a session; 30 req/10min on the answer
+  endpoint; 5 req/hour on report generation — all per IP via Upstash Redis.
+- Session caps (`lib/session-caps.ts`): 10 core questions, up to 2
+  follow-ups each (30-turn hard ceiling), a 35-minute wall-clock limit, and
+  character caps on both the pasted job posting and each answer. These are
+  enforced in application code and always override the model's own
+  judgment about whether to ask "just one more" follow-up.
+- No accounts, no server-side transcript storage — the client holds the
+  interview transcript and re-sends it each turn to stateless API routes.
