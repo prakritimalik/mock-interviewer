@@ -26,10 +26,12 @@ export const QuestionSeedSchema = z.object({
 });
 export type QuestionSeed = z.infer<typeof QuestionSeedSchema>;
 
-// A question as actually produced by the Question Generator — adds a
-// sample answer for the "just show me the questions" study view. Seed
-// questions in the bank (QuestionSeedSchema) don't carry one; the model
-// writes a fresh one per generated question.
+// A question as actually produced by the Question Generator. sampleAnswer is
+// always empty at this stage — generating one for all 10 questions up front
+// nearly doubled Question Generator latency and risked function timeouts, so
+// it's fetched lazily, one at a time, via /api/interview/sample-answer only
+// when a candidate expands a question in the "just show me the questions"
+// study view.
 export const GeneratedQuestionSchema = QuestionSeedSchema.extend({
   sampleAnswer: z.string(),
 });
@@ -144,11 +146,6 @@ export type SessionMeta = z.infer<typeof SessionMetaSchema>;
 export const StartRequestSchema = z.object({
   jobPosting: z.string().max(MAX_JD_CHARS).optional(),
   seniority: SeniorityEnum.optional(),
-  // "interview" (default) skips sampleAnswer generation — it's never shown
-  // during a live session, and skipping it roughly halves output tokens on
-  // the latency-critical path. "questionsOnly" needs the full sample answers
-  // for the study view.
-  mode: z.enum(["interview", "questionsOnly"]).optional(),
 });
 export type StartRequest = z.infer<typeof StartRequestSchema>;
 
@@ -205,3 +202,21 @@ export type ReportRequest = z.infer<typeof ReportRequestSchema>;
 
 export const ReportResponseSchema = ReportGeneratorOutputSchema;
 export type ReportResponse = z.infer<typeof ReportResponseSchema>;
+
+// Lazy per-question sample answer, requested only when a candidate expands
+// a question in the study view. Echoes back the question's own fields
+// (already generated server-side moments earlier) rather than trusting an
+// arbitrary client-supplied prompt string wholesale — capped defensively.
+export const SampleAnswerRequestSchema = z.object({
+  questionId: z.string(),
+  prompt: z.string().max(2000),
+  topic: TopicEnum,
+  targetSeniority: SeniorityEnum,
+});
+export type SampleAnswerRequest = z.infer<typeof SampleAnswerRequestSchema>;
+
+export const SampleAnswerResponseSchema = z.object({
+  questionId: z.string(),
+  sampleAnswer: z.string(),
+});
+export type SampleAnswerResponse = z.infer<typeof SampleAnswerResponseSchema>;

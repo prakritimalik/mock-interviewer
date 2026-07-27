@@ -36,6 +36,8 @@ export const SESSION_START_LIMIT = 5;
 export const ANSWER_ENDPOINT_LIMIT = 30;
 /** Requests / 1h, per IP. Independent cap on report generation (Sonnet calls). */
 export const REPORT_ENDPOINT_LIMIT = 5;
+/** Requests / 10 min, per IP. Lightweight per-question call (study view only). */
+export const SAMPLE_ANSWER_ENDPOINT_LIMIT = 40;
 /** Requests / 5 min, GLOBAL (not per-IP). Blunt circuit breaker against a
  * traffic spike or bot swarm across many IPs at once. */
 export const GLOBAL_BURST_LIMIT = 10;
@@ -45,6 +47,11 @@ const GLOBAL_BURST_KEY = "global";
 export const startLimiter = makeLimiter(SESSION_START_LIMIT, "24 h", "ratelimit:start");
 export const answerLimiter = makeLimiter(ANSWER_ENDPOINT_LIMIT, "10 m", "ratelimit:answer");
 export const reportLimiter = makeLimiter(REPORT_ENDPOINT_LIMIT, "1 h", "ratelimit:report");
+export const sampleAnswerLimiter = makeLimiter(
+  SAMPLE_ANSWER_ENDPOINT_LIMIT,
+  "10 m",
+  "ratelimit:sample-answer",
+);
 export const globalBurstLimiter = makeLimiter(GLOBAL_BURST_LIMIT, "5 m", "ratelimit:global-burst");
 
 /** Extracts the client IP from the forwarded-for header (Vercel sets this
