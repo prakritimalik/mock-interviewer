@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
     result = await generateQuestions({
       seniority: parsed.data.seniority,
       jobPosting: parsed.data.jobPosting,
+      mode: parsed.data.mode ?? "interview",
     });
   } catch (err) {
     console.error("Question Generator failed:", err);

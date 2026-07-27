@@ -143,6 +143,7 @@ export function InterviewProvider({ children }: { children: ReactNode }) {
       const data = await postJson<StartApiResponse>("/api/interview/start", {
         jobPosting: input.jobPosting,
         seniority: input.seniority,
+        mode: input.mode ?? "interview",
       });
 
       if (!data.domainSupported) {

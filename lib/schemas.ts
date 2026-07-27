@@ -144,6 +144,11 @@ export type SessionMeta = z.infer<typeof SessionMetaSchema>;
 export const StartRequestSchema = z.object({
   jobPosting: z.string().max(MAX_JD_CHARS).optional(),
   seniority: SeniorityEnum.optional(),
+  // "interview" (default) skips sampleAnswer generation — it's never shown
+  // during a live session, and skipping it roughly halves output tokens on
+  // the latency-critical path. "questionsOnly" needs the full sample answers
+  // for the study view.
+  mode: z.enum(["interview", "questionsOnly"]).optional(),
 });
 export type StartRequest = z.infer<typeof StartRequestSchema>;
 
